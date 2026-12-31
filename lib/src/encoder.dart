@@ -296,6 +296,11 @@ abstract final class GattEncoder {
   /// detect.
   static List<int> glucoseFeature(int features) => uint16(features);
 
+  /// Blood Pressure Feature (0x2A49): the bit field of what a blood
+  /// pressure monitor supports. Bit 0 is body movement detection, bit 2
+  /// irregular pulse detection and bit 5 more than one bond.
+  static List<int> bloodPressureFeature(int features) => uint16(features);
+
   /// Record Access Control Point (0x2A52): the Response Code a device
   /// indicates to say how the command with [requestOpCode] went.
   ///

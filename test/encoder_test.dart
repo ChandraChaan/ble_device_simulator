@@ -283,6 +283,19 @@ void main() {
     );
   });
 
+  test('blood pressure feature round-trips', () {
+    expect(GattEncoder.bloodPressureFeature(0x0125), [0x25, 0x01]);
+    final feature = BloodPressureFeature.parse(
+      GattEncoder.bloodPressureFeature(0x0125),
+    );
+    expect(feature.raw, 0x0125);
+    expect(feature.bodyMovementDetection, isTrue);
+    expect(feature.irregularPulseDetection, isTrue);
+    expect(feature.multipleBonds, isTrue);
+    expect(feature.userFacingTime, isTrue);
+    expect(feature.e2eCrc, isFalse);
+  });
+
   test('glucose feature and record access answers round-trip', () {
     final feature = GlucoseFeature.parse(GattEncoder.glucoseFeature(0x0421));
     expect(feature.lowBatteryDetection, isTrue);

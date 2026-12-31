@@ -70,17 +70,33 @@ class SimulatedBloodPressureMonitor extends SimulatedBleDevice {
     super.clock,
     this.systolicRange = (110, 132),
     this.diastolicRange = (70, 86),
+    this.features = 0,
   });
 
   (num, num) systolicRange;
   (num, num) diastolicRange;
 
+  /// The Blood Pressure Feature (0x2A49) bit field an app reads: which
+  /// problems the cuff says it can detect, and what else it supports.
+  ///
+  /// The default is 0. This cuff sends no measurement status with its
+  /// readings, so it claims no detection. Set another value to test how
+  /// your app reads the field.
+  int features;
+
   @override
   Map<int, List<int>> get measurementServices => const {
         GattServices.bloodPressure: [
           GattCharacteristicIds.bloodPressureMeasurement,
+          GattCharacteristicIds.bloodPressureFeature,
         ],
       };
+
+  @override
+  List<int>? readMeasurement(int characteristic) =>
+      characteristic == GattCharacteristicIds.bloodPressureFeature
+          ? GattEncoder.bloodPressureFeature(features)
+          : null;
 
   @override
   bool get hasCurrentTimeService => true;

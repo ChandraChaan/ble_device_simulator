@@ -28,6 +28,7 @@ abstract final class GattCharacteristicIds {
   static const bloodPressureMeasurement = 0x2A35;
   static const heartRateMeasurement = 0x2A37;
   static const bodySensorLocation = 0x2A38;
+  static const bloodPressureFeature = 0x2A49;
   static const glucoseFeature = 0x2A51;
   static const recordAccessControlPoint = 0x2A52;
   static const rscMeasurement = 0x2A53;

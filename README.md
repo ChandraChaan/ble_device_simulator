@@ -42,7 +42,7 @@ Add it as a regular dependency instead if you also want simulated devices in a d
 | Class | Service | Sends | Edge cases |
 |---|---|---|---|
 | `SimulatedHeartRateMonitor` | Heart Rate (0x180D) | bpm and RR-intervals every second | `skinContact = false`, custom bpm range |
-| `SimulatedBloodPressureMonitor` | Blood Pressure (0x1810) | A reading when you call `measure()` | Custom systolic and diastolic ranges |
+| `SimulatedBloodPressureMonitor` | Blood Pressure (0x1810) | A reading when you call `measure()` | Custom systolic and diastolic ranges, custom `features` (0x2A49) |
 | `SimulatedThermometer` | Health Thermometer (0x1809) | Ear temperature every second | `fever = true` |
 | `SimulatedPulseOximeter` | Pulse Oximeter (0x1822) | SpO2, pulse and perfusion index | `lowOxygen = true` |
 | `SimulatedPowerMeter` | Cycling Power (0x1818) | Watts and crank revolutions, for cadence | Custom power and rpm ranges |
@@ -195,7 +195,7 @@ final bytes = GattEncoder.bloodPressure(
 );
 ```
 
-It covers heart rate, blood pressure, temperature, pulse oximetry, weight, glucose measurements with their context, glucose feature, Record Access Control Point answers, current time, cycling speed and cadence, cycling power, running speed and cadence, battery level and strings, plus the IEEE 11073 SFLOAT and FLOAT number formats.
+It covers heart rate, blood pressure, blood pressure feature, temperature, pulse oximetry, weight, glucose measurements with their context, glucose feature, Record Access Control Point answers, current time, cycling speed and cadence, cycling power, running speed and cadence, battery level and strings, plus the IEEE 11073 SFLOAT and FLOAT number formats.
 
 ## About the author
 

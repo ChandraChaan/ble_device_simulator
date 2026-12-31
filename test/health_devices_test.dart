@@ -60,6 +60,35 @@ void main() {
     expect(reading.timestamp, clock);
   });
 
+  test('blood pressure: cuff to BloodPressureFeature', () {
+    final cuff = SimulatedBloodPressureMonitor()..connect();
+    expect(cuff.services[GattServices.bloodPressure], [
+      GattCharacteristicIds.bloodPressureMeasurement,
+      GattCharacteristicIds.bloodPressureFeature,
+    ]);
+    // This cuff sends no measurement status, so it claims no detection.
+    final plain = GattParser.parse(
+      uuid128(GattCharacteristicIds.bloodPressureFeature),
+      cuff.read(GattCharacteristicIds.bloodPressureFeature),
+    ) as BloodPressureFeature;
+    expect(plain.raw, 0);
+
+    cuff.features = 0x0025;
+    final feature = BloodPressureFeature.parse(
+      cuff.read(GattCharacteristicIds.bloodPressureFeature),
+    );
+    expect(feature.bodyMovementDetection, isTrue);
+    expect(feature.irregularPulseDetection, isTrue);
+    expect(feature.multipleBonds, isTrue);
+    expect(feature.cuffFitDetection, isFalse);
+
+    cuff.disconnect();
+    expect(
+      () => cuff.read(GattCharacteristicIds.bloodPressureFeature),
+      throwsStateError,
+    );
+  });
+
   test('temperature: thermometer to TemperatureMeasurement', () {
     final thermometer = SimulatedThermometer()..connect();
     final readings = _receive<TemperatureMeasurement>(
