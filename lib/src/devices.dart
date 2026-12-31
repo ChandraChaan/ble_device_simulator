@@ -58,12 +58,16 @@ class SimulatedHeartRateMonitor extends SimulatedBleDevice {
 
 /// A blood pressure cuff. Like a real one, it only sends a reading when a
 /// measurement finishes: call [measure].
+///
+/// It stamps each reading with its own clock, [deviceTime], which an app
+/// can read and set through the Current Time Service.
 class SimulatedBloodPressureMonitor extends SimulatedBleDevice {
   SimulatedBloodPressureMonitor({
     super.name = 'Simulated BP Cuff',
     super.id,
     super.seed,
     super.batteryLevel,
+    super.clock,
     this.systolicRange = (110, 132),
     this.diastolicRange = (70, 86),
   });
@@ -79,9 +83,13 @@ class SimulatedBloodPressureMonitor extends SimulatedBleDevice {
       };
 
   @override
+  bool get hasCurrentTimeService => true;
+
+  @override
   Map<int, List<int>> onTick(int second) => const {};
 
-  /// Takes a reading and sends it, time-stamped with [at] (now by default).
+  /// Takes a reading and sends it, time-stamped with [at], or with
+  /// [deviceTime] if you leave it out.
   void measure({DateTime? at}) {
     final systolic = drift(
       systolicRange.$1.toDouble(),
@@ -99,7 +107,7 @@ class SimulatedBloodPressureMonitor extends SimulatedBleDevice {
         diastolic: diastolic,
         meanArterialPressure:
             (diastolic + (systolic - diastolic) / 3).roundToDouble(),
-        timestamp: at ?? DateTime.now(),
+        timestamp: at ?? wallClockTime,
         pulseRate: drift(62, 84, phase: 7).roundToDouble(),
       ),
     );
@@ -253,12 +261,16 @@ class SimulatedRunningPod extends SimulatedBleDevice {
 }
 
 /// A smart scale. Call [weigh] to step on it.
+///
+/// It stamps each measurement with its own clock, [deviceTime], which an
+/// app can read and set through the Current Time Service.
 class SimulatedWeightScale extends SimulatedBleDevice {
   SimulatedWeightScale({
     super.name = 'Simulated Scale',
     super.id,
     super.seed,
     super.batteryLevel,
+    super.clock,
   });
 
   @override
@@ -267,15 +279,19 @@ class SimulatedWeightScale extends SimulatedBleDevice {
       };
 
   @override
+  bool get hasCurrentTimeService => true;
+
+  @override
   Map<int, List<int>> onTick(int second) => const {};
 
-  /// Sends a measurement of [kilograms]. Pass [heightM] to include BMI.
+  /// Sends a measurement of [kilograms], time-stamped with [at], or with
+  /// [deviceTime] if you leave it out. Pass [heightM] to include BMI.
   void weigh(double kilograms, {double? heightM, int? userId, DateTime? at}) {
     notify(
       GattCharacteristicIds.weightMeasurement,
       GattEncoder.weight(
         weight: kilograms,
-        timestamp: at ?? DateTime.now(),
+        timestamp: at ?? wallClockTime,
         userId: userId,
         bmi: heightM == null ? null : kilograms / (heightM * heightM),
         height: heightM,
