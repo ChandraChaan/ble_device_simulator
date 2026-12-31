@@ -5,4 +5,5 @@ library;
 export 'src/device.dart';
 export 'src/devices.dart';
 export 'src/encoder.dart';
+export 'src/glucose_meter.dart';
 export 'src/uuids.dart';
